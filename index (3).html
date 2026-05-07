@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kit Tray Calculator — 80 Acres</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #F5F3EE;
+    --surface:   #FFFFFF;
+    --border:    #E2DDD4;
+    --text:      #1C1A15;
+    --muted:     #7A7568;
+    --accent:    #2D6A4F;
+
+    --baja-hdr:  #E8A830;
+    --baja-light:#FEF9EE;
+    --baja-mid:  #F9ECC4;
+
+    --caesar-hdr:  #4A90C4;
+    --caesar-light:#EFF6FC;
+    --caesar-mid:  #C8E0F2;
+
+    --eatl-hdr:  #5A9E3A;
+    --eatl-light:#EEF7E8;
+    --eatl-mid:  #C4E0B0;
+
+    --gouda-hdr: #C0547A;
+    --gouda-light:#FDF0F5;
+    --gouda-mid: #F0C0D0;
+
+    --input-bg:  #EAF2FF;
+    --input-border: #99BBEE;
+    --result-bg: #E8F5EC;
+    --result-border: #88CC99;
+
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--text);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 20px; height: 20px; }
+  header h1 {
+    font-size: 16px; font-weight: 700;
+    color: #FFFFFF; letter-spacing: -0.01em;
+  }
+  header p {
+    font-size: 12px; color: #9A9488;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 16px 0;
+    display: grid;
+    gap: 20px;
+  }
+
+  .instructions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .instructions .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .instructions p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .instructions strong { color: var(--text); }
+
+  /* ── KIT CARD ── */
+  .kit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .kit-header {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .kit-header h2 {
+    font-size: 15px; font-weight: 700;
+    color: #fff; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .kit-header .kit-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* ── TABLE ── */
+  .ing-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .ing-table thead tr {
+    background: #F7F5F0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ing-table thead th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 14px;
+    text-align: left;
+  }
+  .ing-table thead th:not(:first-child) { text-align: center; }
+
+  .ing-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .ing-table tbody tr:last-child { border-bottom: none; }
+
+  .ing-name {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .drained-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    background: #FFF3CD;
+    color: #7A5A00;
+    border: 1px solid #F0D070;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .ing-table td {
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  /* Input cell */
+  .input-cell input {
+    width: 90px;
+    padding: 7px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 7px;
+    color: #1A3A7A;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-cell input:focus {
+    border-color: #4488DD;
+    box-shadow: 0 0 0 3px rgba(68,136,221,0.15);
+  }
+  .input-cell input::placeholder { color: #AABBD4; }
+
+  /* Result cells */
+  .result-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A5C30;
+    background: var(--result-bg);
+    min-width: 70px;
+  }
+  .result-cell.empty { color: #BBCCC0; }
+
+  .pull-cell {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: left !important;
+    padding-left: 14px !important;
+  }
+  .pull-cell .pull-none { color: #BBBBBB; font-weight: 400; font-size: 12px; }
+
+  /* ── CASE PACK FOOTER ── */
+  .case-pack-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: #FAFAF8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .cp-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cp-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cp-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .ing-table thead th:nth-child(3),
+    .ing-table tbody td:nth-child(3) { display: none; }
+    .input-cell input { width: 72px; font-size: 14px; }
+    .result-cell { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="7" height="7" rx="1.5" fill="white" opacity="0.9"/>
+      <rect x="11" y="2" width="7" height="7" rx="1.5" fill="white" opacity="0.6"/>
+      <rect x="2" y="11" width="7" height="7" rx="1.5" fill="white" opacity="0.6"/>
+      <rect x="11" y="11" width="7" height="7" rx="1.5" fill="white" opacity="0.9"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Kit Tray Calculator</h1>
+    <p>80 Acres Farms — Raw Materials Pull</p>
+  </div>
+</header>
+
+<main id="app">
+
+  <div class="instructions">
+    <span class="icon">ℹ️</span>
+    <p>Enter the <strong>target ounces from Groloop</strong> for each ingredient. The calculator will show how many <strong>bags and cases</strong> to pull from storage. Blue cells = your input. Green cells = calculated results.</p>
+  </div>
+
+</main>
+
+<script>
+const KITS = [
+  {
+    name: "Baja",
+    hdr: "#E8A830",
+    light: "#FEF9EE",
+    ingredients: [
+      { name: "Cheddar Jack",    bagsPerCase: 4,  ozPerBag: 80.0  },
+      { name: "Tortilla Strips", bagsPerCase: 10, ozPerBag: 16.0  },
+      { name: "Pepitas",         bagsPerCase: 1,  ozPerBag: 400.0 },
+    ]
+  },
+  {
+    name: "Caesar",
+    hdr: "#4A90C4",
+    light: "#EFF6FC",
+    ingredients: [
+      { name: "Parmesan",  bagsPerCase: 6, ozPerBag: 80.0  },
+      { name: "Croutons",  bagsPerCase: 1, ozPerBag: 200.0 },
+      { name: "Chickpeas", bagsPerCase: 5, ozPerBag: 16.0  },
+    ]
+  },
+  {
+    name: "Eatalian",
+    hdr: "#5A9E3A",
+    light: "#EEF7E8",
+    ingredients: [
+      { name: "Italian Blend", bagsPerCase: 6,  ozPerBag: 80.0  },
+      { name: "Croutons",      bagsPerCase: 1,  ozPerBag: 200.0 },
+      { name: "Olives",        bagsPerCase: 10, ozPerBag: 32.9, drained: true },
+    ]
+  },
+  {
+    name: "Gouda",
+    hdr: "#C0547A",
+    light: "#FDF0F5",
+    ingredients: [
+      { name: "Gouda",          bagsPerCase: 6, ozPerBag: 80.0  },
+      { name: "Pecans",         bagsPerCase: 1, ozPerBag: 352.8 },
+      { name: "Cran Apple Mix", bagsPerCase: 1, ozPerBag: 400.0 },
+    ]
+  }
+];
+
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toLocaleString();
+}
+
+function calcRows(ing, targetOz) {
+  if (!targetOz || targetOz <= 0) return null;
+  const bagsNeeded  = Math.ceil(targetOz / ing.ozPerBag);
+  const fullCases   = Math.floor(bagsNeeded / ing.bagsPerCase);
+  const extraBags   = bagsNeeded % ing.bagsPerCase;
+  return { bagsNeeded, fullCases, extraBags };
+}
+
+function pullText(r) {
+  if (!r) return null;
+  const parts = [];
+  if (r.fullCases > 0) parts.push(`${r.fullCases} case${r.fullCases > 1 ? 's' : ''}`);
+  if (r.extraBags > 0) parts.push(`${r.extraBags} bag${r.extraBags > 1 ? 's' : ''}`);
+  return parts.join(' + ') || '0';
+}
+
+function cpDetail(ing) {
+  const ozCase = ing.ozPerBag * ing.bagsPerCase;
+  const lbBag  = ing.ozPerBag / 16;
+  if (ing.drained) {
+    return `${ing.bagsPerCase} bags/case · ${ing.ozPerBag} oz drained/bag · ${ozCase.toFixed(1)} oz drained/case`;
+  }
+  return `${ing.bagsPerCase} bags/case · ${lbBag % 1 === 0 ? lbBag : lbBag.toFixed(2)} lb (${ing.ozPerBag % 1 === 0 ? ing.ozPerBag : ing.ozPerBag.toFixed(1)} oz)/bag · ${ozCase % 1 === 0 ? ozCase : ozCase.toFixed(1)} oz/case`;
+}
+
+function buildKit(kit) {
+  const card = document.createElement('div');
+  card.className = 'kit-card';
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'kit-header';
+  hdr.style.background = kit.hdr;
+  hdr.innerHTML = `<h2>${kit.name} Kit</h2><span class="kit-tag">${kit.ingredients.length} ingredients</span>`;
+  card.appendChild(hdr);
+
+  // Table
+  const tbl = document.createElement('table');
+  tbl.className = 'ing-table';
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>Ingredient</th>
+        <th>Target oz<br><span style="font-weight:400;text-transform:none;letter-spacing:0">(from Groloop)</span></th>
+        <th>Oz / bag</th>
+        <th>Bags needed</th>
+        <th>Full cases</th>
+        <th>Extra bags</th>
+        <th style="text-align:left;padding-left:14px">Pull</th>
+      </tr>
+    </thead>
+    <tbody id="tbody-${kit.name}"></tbody>`;
+  card.appendChild(tbl);
+
+  const tbody = tbl.querySelector(`#tbody-${kit.name}`);
+
+  kit.ingredients.forEach((ing, idx) => {
+    const tr = document.createElement('tr');
+    tr.style.background = idx % 2 === 0 ? kit.light : '#FFFFFF';
+
+    const inputId = `${kit.name}-${idx}`;
+
+    tr.innerHTML = `
+      <td class="ing-name">
+        ${ing.name}${ing.drained ? '<span class="drained-tag">DRAINED WT</span>' : ''}
+      </td>
+      <td class="input-cell">
+        <input type="number" id="${inputId}" min="0" step="1" placeholder="0" aria-label="${ing.name} target ounces" />
+      </td>
+      <td class="result-cell empty" id="ozperbag-${inputId}">
+        ${ing.ozPerBag % 1 === 0 ? ing.ozPerBag : ing.ozPerBag.toFixed(1)}${ing.drained ? '★' : ''}
+      </td>
+      <td class="result-cell empty" id="bags-${inputId}">—</td>
+      <td class="result-cell empty" id="cases-${inputId}">—</td>
+      <td class="result-cell empty" id="extra-${inputId}">—</td>
+      <td class="pull-cell" id="pull-${inputId}"><span class="pull-none">enter oz →</span></td>`;
+
+    tbody.appendChild(tr);
+
+    const input = tr.querySelector(`#${inputId}`);
+    input.addEventListener('input', () => {
+      const val = parseFloat(input.value);
+      const r   = calcRows(ing, val);
+
+      const setCell = (id, text, hasValue) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('empty', !hasValue);
+      };
+
+      if (r) {
+        setCell(`bags-${inputId}`,  fmt(r.bagsNeeded), true);
+        setCell(`cases-${inputId}`, fmt(r.fullCases),  true);
+        setCell(`extra-${inputId}`, fmt(r.extraBags),  true);
+        const pullEl = document.getElementById(`pull-${inputId}`);
+        const pt = pullText(r);
+        pullEl.innerHTML = pt
+          ? `<strong>${pt}</strong>`
+          : '<span class="pull-none">—</span>';
+      } else {
+        setCell(`bags-${inputId}`,  '—', false);
+        setCell(`cases-${inputId}`, '—', false);
+        setCell(`extra-${inputId}`, '—', false);
+        document.getElementById(`pull-${inputId}`).innerHTML = '<span class="pull-none">enter oz →</span>';
+      }
+    });
+  });
+
+  // Case pack footer
+  const footer = document.createElement('div');
+  footer.className = 'case-pack-footer';
+  kit.ingredients.forEach(ing => {
+    const item = document.createElement('div');
+    item.className = 'cp-item';
+    item.innerHTML = `<span class="cp-name">${ing.name}</span><span class="cp-detail">${cpDetail(ing)}</span>`;
+    footer.appendChild(item);
+  });
+  card.appendChild(footer);
+
+  return card;
+}
+
+// Render
+const main = document.getElementById('app');
+KITS.forEach(kit => main.appendChild(buildKit(kit)));
+
+// Footer note for drained
+const note = document.createElement('p');
+note.style.cssText = 'font-size:12px;color:#9A9488;text-align:center;padding:8px 0 0;font-family:"DM Mono",monospace;';
+note.textContent = '★ Olives oz per bag = drained weight (329 oz drained ÷ 10 bags/case)';
+main.appendChild(note);
+</script>
+</body>
+</html>
